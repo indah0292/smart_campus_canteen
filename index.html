@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Smart Campus Canteen</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#FFF8F3] min-h-screen flex items-center justify-center p-4">
+
+    <div class="max-w-5xl w-full bg-white rounded-3xl shadow-xl overflow-hidden grid grid-cols-1 md:grid-cols-2 min-h-[580px]">
+        
+        <!-- Sisi Kiri: Banner Gradasi -->
+        <div class="bg-gradient-to-br from-[#FF6B2B] via-[#FF5143] to-[#EC4899] p-10 text-white flex flex-col justify-between relative overflow-hidden">
+            <div class="flex items-center gap-2.5 z-10">
+                <div class="w-9 h-9 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center font-bold text-lg">
+                    🍽️
+                </div>
+                <span class="font-bold text-lg tracking-tight">Smart Campus Canteen</span>
+            </div>
+
+            <div class="my-auto z-10">
+                <span class="inline-block px-3 py-1 bg-white/20 rounded-full text-xs font-medium mb-4">
+                    ✨ Sistem Kantin Digital Kampus
+                </span>
+                <h1 class="text-3xl md:text-4xl font-bold leading-tight mb-4">
+                    Pesan makanan kantin kampus tanpa antre.
+                </h1>
+                <p class="text-white/85 text-sm leading-relaxed">
+                    Pilih tenant favoritmu, pesan langsung dari kelas, pantau status antrean secara real-time, dan ambil saat sudah siap.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-4 pt-6 border-t border-white/20 text-xs z-10">
+                <div>
+                    <p class="font-bold text-base">10+</p>
+                    <p class="text-white/80">Tenant Kantin</p>
+                </div>
+                <div>
+                    <p class="font-bold text-base">Real-time</p>
+                    <p class="text-white/80">Nomor Antrean</p>
+                </div>
+                <div>
+                    <p class="font-bold text-base">QRIS</p>
+                    <p class="text-white/80">Bayar Praktis</p>
+                </div>
+            </div>
+
+            <!-- Dekorasi Lingkaran -->
+            <div class="w-64 h-64 bg-white/10 rounded-full absolute -bottom-20 -right-20"></div>
+        </div>
+
+        <!-- Sisi Kanan: Form Login -->
+        <div class="p-8 md:p-12 flex flex-col justify-center bg-[#FFFDFB]">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Selamat Datang Kembali</h2>
+                <p class="text-sm text-gray-500 mt-1">Masuk ke akun Smart Campus Canteen kamu</p>
+            </div>
+
+            <!-- Pilihan Role -->
+            <div class="mb-5">
+                <label class="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-2">Masuk Sebagai</label>
+                <div class="grid grid-cols-3 gap-2" id="roleSelector">
+                    <button type="button" onclick="selectRole('mahasiswa', this)" class="role-btn active py-2 px-3 rounded-xl border-2 border-[#FF6B2B] bg-[#FFF3EC] text-[#FF6B2B] text-xs font-semibold transition">
+                        Mahasiswa
+                    </button>
+                    <button type="button" onclick="selectRole('kantin', this)" class="role-btn py-2 px-3 rounded-xl border border-gray-200 bg-white text-gray-600 text-xs font-medium hover:border-gray-300 transition">
+                        Kantin
+                    </button>
+                    <button type="button" onclick="selectRole('admin', this)" class="role-btn py-2 px-3 rounded-xl border border-gray-200 bg-white text-gray-600 text-xs font-medium hover:border-gray-300 transition">
+                        Admin
+                    </button>
+                </div>
+            </div>
+
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Email Kampus / Username</label>
+                    <input type="email" id="emailInput" required placeholder="nama@student.esaunggul.ac.id" value="indah@student.esaunggul.ac.id"
+                        class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#FF6B2B] text-sm">
+                </div>
+
+                <div>
+                    <div class="flex justify-between items-center mb-1">
+                        <label class="block text-sm font-medium text-gray-700">Kata Sandi</label>
+                        <a href="#" class="text-xs text-[#FF6B2B] hover:underline">Lupa sandi?</a>
+                    </div>
+                    <input type="password" id="passwordInput" required placeholder="••••••••" value="12345678"
+                        class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#FF6B2B] text-sm">
+                </div>
+
+                <button type="submit"
+                    class="w-full py-3 bg-[#FF6B2B] hover:bg-[#e85a1c] text-white font-semibold rounded-xl shadow-md shadow-orange-200 transition text-sm mt-2">
+                    Masuk Sekarang
+                </button>
+            </form>
+
+            <p class="text-center text-xs text-gray-500 mt-6">
+                Belum punya akun? <a href="#" class="text-[#FF6B2B] font-semibold hover:underline">Daftar Akun Baru</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        let currentRole = 'mahasiswa';
+
+        function selectRole(role, btn) {
+            currentRole = role;
+            const emailInput = document.getElementById('emailInput');
+            if (role === 'mahasiswa') emailInput.value = 'indah@student.esaunggul.ac.id';
+            if (role === 'kantin') emailInput.value = 'lestari@canteen.ac.id';
+            if (role === 'admin') emailInput.value = 'admin@esaunggul.ac.id';
+
+            document.querySelectorAll('.role-btn').forEach(el => {
+                el.className = 'role-btn py-2 px-3 rounded-xl border border-gray-200 bg-white text-gray-600 text-xs font-medium hover:border-gray-300 transition';
+            });
+            btn.className = 'role-btn active py-2 px-3 rounded-xl border-2 border-[#FF6B2B] bg-[#FFF3EC] text-[#FF6B2B] text-xs font-semibold transition';
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('emailInput').value;
+            const password = document.getElementById('passwordInput').value;
+
+            try {
+                const res = await fetch('backend/auth.php?action=login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const text = await res.text();
+                const data = JSON.parse(text);
+
+                if (data.status === 'success') {
+                    if (data.user.role === 'mahasiswa') window.location.href = 'mahasiswa_home.html';
+                    else if (data.user.role === 'kantin') window.location.href = 'kantin_pesanan.html';
+                    else if (data.user.role === 'admin') window.location.href = 'admin_dashboard.html';
+                } else {
+                    alert(data.message);
+                }
+            } catch (err) {
+                alert('Gagal terhubung ke backend: ' + err.message);
+                console.error(err);
+            }
+        }
+    </script>
+</body>
+</html>

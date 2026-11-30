@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Riwayat Pesanan - Smart Campus Canteen</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>body { font-family: 'Plus Jakarta Sans', sans-serif; }</style>
+</head>
+<body class="bg-[#FFF8F3] min-h-screen text-gray-800">
+
+    <!-- Navbar -->
+    <nav class="bg-white border-b border-orange-100 sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+            <a href="mahasiswa_home.html" class="flex items-center gap-2.5">
+                <div class="w-9 h-9 bg-[#FF6B2B] text-white rounded-xl flex items-center justify-center font-bold">🍽️</div>
+                <span class="font-bold text-gray-800 tracking-tight">Smart Campus Canteen</span>
+            </a>
+            <div class="flex items-center gap-6 text-sm font-medium">
+                <a href="mahasiswa_home.html" class="text-gray-500 hover:text-gray-800">Beranda</a>
+                <a href="mahasiswa_tracking.html" class="text-gray-500 hover:text-gray-800">Pesanan Aktif</a>
+                <a href="mahasiswa_riwayat.html" class="text-[#FF6B2B] font-semibold">Riwayat</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto px-4 py-8">
+        <h1 class="text-2xl font-bold text-gray-800 mb-6">Riwayat Pesanan</h1>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+            <!-- List Riwayat (Kiri) -->
+            <div id="historyList" class="lg:col-span-2 space-y-3">
+                <div class="bg-white rounded-2xl p-6 border border-gray-100 text-center text-xs text-gray-400">
+                    Memuat riwayat pesanan...
+                </div>
+            </div>
+
+            <!-- Card Total Pesanan (Kanan - Gradasi Oranye Pink sesuai Figma) -->
+            <div class="bg-gradient-to-br from-[#FF6B2B] to-[#EC4899] rounded-2xl p-6 text-white shadow-md">
+                <p class="text-xs uppercase tracking-wider text-white/80 font-semibold">Statistik Transaksi</p>
+                <h2 id="totalOrdersCount" class="text-4xl font-extrabold mt-2">0 Pesanan</h2>
+                <p class="text-xs text-white/85 mt-2 leading-relaxed">
+                    Kamu telah menghemat waktu antre di kantin kampus sepanjang semester ini!
+                </p>
+                <div class="mt-6 pt-4 border-t border-white/20 flex justify-between text-xs">
+                    <span>Total Pengeluaran</span>
+                    <span id="totalSpentAmount" class="font-bold">Rp 0</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        async function loadMyHistory() {
+            try {
+                const res = await fetch('backend/api_mahasiswa.php?action=my_orders');
+                const orders = await res.json();
+                const listContainer = document.getElementById('historyList');
+                listContainer.innerHTML = '';
+
+                if (orders.length === 0) {
+                    const emptyBox = document.createElement('div');
+                    emptyBox.className = 'bg-white rounded-2xl p-6 border border-gray-100 text-center text-xs text-gray-400';
+                    emptyBox.textContent = 'Belum ada riwayat pesanan.';
+                    listContainer.appendChild(emptyBox);
+                    return;
+                }
+
+                let totalSpent = 0;
+
+                orders.forEach(o => {
+                    totalSpent += parseInt(o.total_harga);
+
+                    const card = document.createElement('div');
+                    card.className = 'bg-white rounded-2xl p-4 border border-gray-100 shadow-sm flex items-center justify-between';
+
+                    const leftSide = document.createElement('div');
+                    leftSide.className = 'flex items-center gap-4';
+
+                    const iconBox = document.createElement('div');
+                    iconBox.className = 'w-11 h-11 rounded-xl bg-orange-100 text-[#FF6B2B] flex items-center justify-center font-bold';
+                    iconBox.textContent = '🍽️';
+                    leftSide.appendChild(iconBox);
+
+                    const infoBox = document.createElement('div');
+                    const titleRow = document.createElement('div');
+                    titleRow.className = 'flex items-center gap-2';
+
+                    const title = document.createElement('h3');
+                    title.className = 'font-bold text-sm text-gray-800';
+                    title.textContent = o.nama_kantin;
+                    titleRow.appendChild(title);
+
+                    const badge = document.createElement('span');
+                    badge.className = o.status === 'selesai'
+                        ? 'px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded-full text-[10px] font-semibold uppercase'
+                        : 'px-2 py-0.5 bg-amber-100 text-amber-700 rounded-full text-[10px] font-semibold uppercase';
+                    badge.textContent = o.status;
+                    titleRow.appendChild(badge);
+
+                    const meta = document.createElement('p');
+                    meta.className = 'text-xs text-gray-500 mt-0.5';
+                    meta.textContent = `#${o.kode_pesanan} • Antrean #${o.nomor_antrean} • ${o.metode_bayar}`;
+
+                    infoBox.appendChild(titleRow);
+                    infoBox.appendChild(meta);
+                    leftSide.appendChild(infoBox);
+
+                    const rightSide = document.createElement('div');
+                    rightSide.className = 'text-right';
+
+                    const priceText = document.createElement('p');
+                    priceText.className = 'font-bold text-sm text-gray-800';
+                    priceText.textContent = 'Rp ' + parseInt(o.total_harga).toLocaleString('id-ID');
+                    rightSide.appendChild(priceText);
+
+                    const actionLink = document.createElement('a');
+                    actionLink.className = 'text-xs text-[#FF6B2B] font-semibold hover:underline';
+                    if (o.status === 'selesai') {
+                        actionLink.href = 'mahasiswa_kantin.html?kantin=' + encodeURIComponent(o.nama_kantin);
+                        actionLink.textContent = 'Pesan Lagi';
+                    } else {
+                        actionLink.href = 'mahasiswa_tracking.html';
+                        actionLink.textContent = 'Lacak →';
+                    }
+                    rightSide.appendChild(actionLink);
+
+                    card.appendChild(leftSide);
+                    card.appendChild(rightSide);
+                    listContainer.appendChild(card);
+                });
+
+                document.getElementById('totalOrdersCount').textContent = orders.length + ' Pesanan';
+                document.getElementById('totalSpentAmount').textContent = 'Rp ' + totalSpent.toLocaleString('id-ID');
+            } catch (err) {
+                console.error('Gagal memuat riwayat pesanan:', err);
+            }
+        }
+
+        loadMyHistory();
+    </script>
+</body>
+</html>
